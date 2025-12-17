@@ -1,8 +1,6 @@
 import { TemplateHandler } from "src/templateHandler";
 import { describe, expect, it } from "vitest";
 import { readFixture } from "./fixtureUtils";
-import { writeTempFile } from "test/testUtils";
-
 
 describe('raw xml multi fixture', () => {
 
@@ -24,8 +22,6 @@ describe('raw xml multi fixture', () => {
 
         const docXml = await handler.getXml(doc);
         expect(docXml).toMatchSnapshot();
-
-        //writeTempFile('raw xml multi - output.docx', doc);
     });
 
     it("inserts raw xml content into paragrafNode", async () => {
@@ -50,7 +46,61 @@ describe('raw xml multi fixture', () => {
 
         const docXml = await handler.getXml(doc);
         expect(docXml).toMatchSnapshot();
+    });
 
-        //writeTempFile('raw xml multi 2 - output.docx', doc);
+    it("works inside a loop", async () => {
+        
+        const template = readFixture("loop - simple.docx");
+
+        const data = {
+            loop_prop: [
+                {
+                    simple_prop: {
+                        _type: 'rawXmlMultiParagraph',
+                        xml: ['<w:p><w:r><w:t>Repl 1</w:t></w:r></w:p>'],
+                        replaceParagraph: true
+                    }
+                },
+                {
+                    simple_prop: {
+                        _type: 'rawXmlMultiParagraph',
+                        xml: ['<w:p><w:r><w:t>Repl 2</w:t></w:r></w:p>'],
+                        replaceParagraph: true
+                    }
+                }
+            ]
+        };
+
+        const handler = new TemplateHandler();
+        
+        const doc = await handler.process(template, data);
+
+        const docXml = await handler.getXml(doc);
+        expect(docXml).toMatchSnapshot();
+    });
+
+    it("works inside a content loop (same line) with replaceParagraph", async () => {
+        
+        const template = readFixture("loop - same line.docx");
+
+        const data = {
+            loop_prop: [
+                {
+                    simple_prop: {
+                        _type: 'rawXmlMultiParagraph',
+                        xml: ['<w:p><w:r><w:t>Repl 1</w:t></w:r></w:p>'],
+                        replaceParagraph: true
+                    }
+                }
+            ]
+        };
+
+        const handler = new TemplateHandler();
+        
+        // This is expected to fail or behave unexpectedly if my hypothesis is correct
+        const doc = await handler.process(template, data);
+
+        const docXml = await handler.getXml(doc);
+        expect(docXml).toMatchSnapshot();
     });
 });
